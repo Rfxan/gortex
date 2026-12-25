@@ -36,7 +36,7 @@ jobs:
           batch() { b=$1; re="^($(awk "NR%32==$b" $RUNNER_TEMP/names | paste -sd'|' -))\$"
             h=$(mktemp -d); mkdir -p $h/t; HOME=$h TMPDIR=$h/t GOCACHE=${{ steps.gocache.outputs.build }} GOMODCACHE=${{ steps.gocache.outputs.mod }} $RUNNER_TEMP/cli -test.v -test.run "$re" > $RUNNER_TEMP/b$b.log 2>&1 || grep -hE '^--- FAIL|_test.go:[0-9]+: .*(exited|Error|timed)' $RUNNER_TEMP/b$b.log; }
           export -f batch; export RUNNER_TEMP
-          group() { h=$(mktemp -d); mkdir -p $h/t; HOME=$h TMPDIR=$h/t GOCACHE=${{ steps.gocache.outputs.build }} GOMODCACHE=${{ steps.gocache.outputs.mod }} $RUNNER_TEMP/cli -test.v -test.run '^TestFailedRepoRetry' -test.count=5 > $RUNNER_TEMP/$1.log 2>&1; echo "LAB $1 pass=$(grep -c '^--- PASS' $RUNNER_TEMP/$1.log) fail=$(grep -c '^--- FAIL' $RUNNER_TEMP/$1.log) $(grep '^--- FAIL' $RUNNER_TEMP/$1.log | cut -d' ' -f3 | sort | uniq -c | tr '\n' ';')"; }
+          group() { h=$(mktemp -d); mkdir -p $h/t; HOME=$h TMPDIR=$h/t GOCACHE=${{ steps.gocache.outputs.build }} GOMODCACHE=${{ steps.gocache.outputs.mod }} $RUNNER_TEMP/cli -test.v -test.run '^TestFailedRepoRetry' -test.count=5 > $RUNNER_TEMP/$1.log 2>&1 || true; echo "LAB $1 pass=$(grep -c '^--- PASS' $RUNNER_TEMP/$1.log) fail=$(grep -c '^--- FAIL' $RUNNER_TEMP/$1.log) $(grep '^--- FAIL' $RUNNER_TEMP/$1.log | cut -d' ' -f3 | sort | uniq -c | tr '\n' ';')"; }
           for r in 1 2; do
             group alone-$r
             for k in 1 2 3 4; do (while :; do :; done) & done
